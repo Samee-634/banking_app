@@ -1,0 +1,233 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bank Reports - Transaction History</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: #f0f2f5; }
+        .container { max-width: 1000px; margin: 40px auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #34495e; color: white; }
+        .back-btn { background: #7f8c8d; color: white; padding: 10px; text-decoration: none; border-radius: 4px; display: inline-block; margin-bottom: 20px; }
+        .txn-id { font-family: monospace; color: #7f8c8d; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <a href="admin.html" class="back-btn">← Back to Admin Panel</a>
+        <h1>Transaction Report Module</h1>
+        <p>Verification of all financial movements within the system.</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Date/Time</th>
+                    <th>Transaction ID</th>
+                    <th>Sender</th>
+                    <th>Receiver Account</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+            <tbody id="reportTableBody">
+                </tbody>
+        </table>
+    </div>
+
+    <script>
+        // Security: Ensure only Admin can see this
+        const user = JSON.parse(localStorage.getItem('currentUser'));
+        if (!user || user.role !== 'admin') {
+            window.location.href = 'index.html';
+        }
+
+        async function loadReports() {
+            try {
+                const response = await fetch('http://localhost:5000/api/reports');
+                const reports = await response.json();
+                
+                const tableBody = document.getElementById('reportTableBody');
+                tableBody.innerHTML = '';
+
+                reports.reverse().forEach(txn => { // .reverse() shows newest first
+                    tableBody.innerHTML += `
+                        <tr>
+                            <td>${txn.date}</td>
+                            <td class="txn-id">${txn.id}</td>
+                            <td>${txn.senderName}</td>
+                            <td>${txn.receiverName || txn.receiverAcc}</td>
+                            <td style="color: #27ae60; font-weight: bold;">$${txn.amount.toLocaleString()}</td>
+                        </tr>
+                    `;
+                });
+            } catch (err) {
+                console.error("Error loading reports:", err);
+            }
+        }
+
+        loadReports();
+    </script>
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Transaction Reports | Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: #f8fafc; display: flex; height: 100vh; }
+        
+        .sidebar { width: 260px; background: #0f172a; color: white; display: flex; flex-direction: column; padding: 30px 20px; }
+        .logo { font-size: 22px; font-weight: 600; margin-bottom: 40px; color: #38bdf8; }
+        .nav-item { padding: 12px 15px; border-radius: 8px; margin-bottom: 5px; cursor: pointer; color: #94a3b8; text-decoration: none; }
+        .nav-item:hover { color: white; }
+        .nav-item.active { background: #1e293b; color: white; }
+        
+        .main { flex: 1; padding: 40px; overflow-y: auto; }
+        .card { background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); padding: 20px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { text-align: left; padding: 15px; font-size: 12px; color: #64748b; text-transform: uppercase; border-bottom: 2px solid #f1f5f9; }
+        td { padding: 15px; border-bottom: 1px solid #f1f5f9; font-size: 14px; color: #1e293b; }
+        
+        .txn-id { color: #94a3b8; font-family: monospace; font-size: 12px; }
+        .amount-pos { color: #10b981; font-weight: 600; }
+        .status-pill { padding: 4px 10px; background: #dcfce7; color: #166534; border-radius: 20px; font-size: 11px; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">🏦 SecureBank Admin</div>
+        <a href="admin.html" class="nav-item">Customer List</a>
+        <a class="nav-item active">Transaction Reports</a>
+        <a href="index.html" class="nav-item" style="margin-top: auto; color: #ff7675;">Logout</a>
+    </div>
+
+    <div class="main">
+        <div style="margin-bottom: 30px;">
+            <h1>Financial Reports</h1>
+            <p style="color: #64748b;">Review and verify all system-wide transactions.</p>
+        </div>
+
+        <div class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>Transaction ID</th>
+                        <th>Sender</th>
+                        <th>Receiver</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="reportTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- <script>
+        const user = JSON.parse(localStorage.getItem('currentUser'));
+        if (!user || user.role !== 'admin') window.location.href = 'index.html';
+
+        async function loadReports() {
+            try {
+                const res = await fetch('http://localhost:5000/api/reports');
+                const data = await res.json();
+                const table = document.getElementById('reportTableBody');
+                
+                table.innerHTML = data.reverse().map(t => `
+                    <tr>
+                        <td>${t.date}</td>
+                        <td class="txn-id">${t.id}</td>
+                        <td>${t.senderName}</td>
+                        <td>${t.receiverName || t.receiverAcc}</td>
+                        <td class="amount-pos">$${t.amount.toLocaleString()}</td>
+                        <td><span class="status-pill">VERIFIED</span></td>
+                    </tr>
+                `).join('');
+            } catch (e) { console.error("Error:", e); }
+        }
+        loadReports();
+    </script> -->
+    <script>
+    // 1. Security Check: Only allow Admins to view this page
+    const user = JSON.parse(localStorage.getItem('currentUser'));
+    if (!user || user.role !== 'admin') {
+        window.location.href = 'index.html';
+    }
+
+    async function loadReports() {
+    try {
+        // 1. First, fetch the response
+        const res = await fetch('http://localhost:5000/api/reports');
+        
+        // 2. NOW, initialize 'data' by parsing the JSON
+        const data = await res.json(); 
+        
+        // 3. NOW you can use 'data' (console.log must come AFTER initialization)
+        console.log("Transactions found:", data); 
+        
+        const table = document.getElementById('reportTableBody');
+        
+        if (!data || data.length === 0) {
+            table.innerHTML = "<tr><td colspan='6' style='text-align:center;'>No transactions found</td></tr>";
+            return;
+        }
+
+        table.innerHTML = data.reverse().map(t => {
+    const isFlagged = t.status === 'FLAGGED';
+    
+    return `
+        <tr style="${isFlagged ? 'background: #fff5f5;' : ''}">
+            <td>${t.date}</td>
+            <td class="txn-id">${t.id}</td>
+            <td>${t.senderName}</td>
+            <td>${t.receiverName || t.receiverAcc}</td>
+            <td class="amount-pos">$${t.amount.toLocaleString()}</td>
+            <td>
+                <span class="status-pill" style="background: ${isFlagged ? '#fee2e2' : '#dcfce7'}; color: ${isFlagged ? '#991b1b' : '#166534'};">
+                    ${t.status || 'VERIFIED'}
+                </span>
+                ${isFlagged ? `
+                    <button onclick="verifyTxn('${t.id}')" style="margin-top:5px; padding:4px 8px; font-size:10px; cursor:pointer; background:#1e3c72; color:white; border:none; border-radius:4px;">
+                        Verify Now
+                    </button>
+                ` : ''}
+            </td>
+        </tr>
+    `;
+}).join('');
+    } catch (e) { 
+        console.error("Error loading reports:", e); 
+    }
+}
+async function verifyTxn(txnId) {
+    if(!confirm("Are you sure you want to manually verify this transaction?")) return;
+
+    try {
+        const res = await fetch('http://localhost:5000/api/verify-transaction', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ transactionId: txnId })
+        });
+
+        const data = await res.json();
+        if(data.success) {
+            alert(data.message);
+            loadReports(); // Refresh the table to show the new status
+        }
+    } catch (e) {
+        alert("Verification failed. Server error.");
+    }
+}
+
+    // 4. Run the function when the page loads
+    loadReports();
+</script>
+</body>
+</html>

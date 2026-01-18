@@ -1,0 +1,111 @@
+{
+  "users": [
+    {
+      "id": "1",
+      "name": "Admin",
+      "email": "admin@bank.com",
+      "pass": "admin123",
+      "role": "admin",
+      "acc": "000",
+      "bal": 0,
+      "failedAttempts": 0,
+      "isLocked": false,
+      "lockUntil": null
+    },
+    {
+      "id": "2",
+      "name": "User One",
+      "email": "user@bank.com",
+      "pass": "user123",
+      "role": "user",
+      "acc": "12345",
+      "bal": 990,
+      "failedAttempts": 0,
+      "isLocked": false,
+      "lockUntil": null
+    },
+    {
+      "id": "3",
+      "name": "User Two",
+      "email": "user2@bank.com",
+      "pass": "user123",
+      "role": "user",
+      "acc": "67890",
+      "bal": 1010,
+      "failedAttempts": 3,
+      "isLocked": true,
+      "lockUntil": 1768744932899
+    },
+    {
+      "id": "1768566586363",
+      "name": "Samee",
+      "email": "samee@bank.html",
+      "pass": "1234",
+      "role": "user",
+      "acc": "85950",
+      "bal": 500,
+      "failedAttempts": 0,
+      "isLocked": false,
+      "lockUntil": null
+    }
+  ],
+  "transactions": [
+    {
+      "id": "TXN1768564915678",
+      "senderName": "User One",
+      "receiverName": "User Two",
+      "amount": 5,
+      "date": "1/16/2026, 5:01:55 PM"
+    },
+    {
+      "id": "TXN1768734291678",
+      "timestamp": "2026-01-18T11:04:51.678Z",
+      "date": "1/18/2026, 4:04:51 PM",
+      "senderName": "User One",
+      "receiverName": "User Two",
+      "amount": 10,
+      "status": "VERIFIED",
+      "reason": null
+    },
+    {
+      "id": "TXN1768734332027",
+      "timestamp": "2026-01-18T11:05:32.027Z",
+      "date": "1/18/2026, 4:05:32 PM",
+      "senderName": "User One",
+      "receiverName": "User Two",
+      "amount": 10,
+      "status": "VERIFIED",
+      "reason": null
+    },
+    {
+      "id": "TXN1768734370755",
+      "timestamp": "2026-01-18T11:06:10.755Z",
+      "date": "1/18/2026, 4:06:10 PM",
+      "senderName": "User One",
+      "receiverName": "User Two",
+      "amount": 975,
+      "status": "VERIFIED",
+      "reason": "Approved by Admin"
+    },
+    {
+      "id": "TXN1768736121600",
+      "timestamp": "2026-01-18T11:35:21.603Z",
+      "date": "1/18/2026, 4:35:21 PM",
+      "senderName": "User Two",
+      "receiverName": "User One",
+      "amount": 1000,
+      "status": "VERIFIED",
+      "reason": null
+    },
+    {
+      "id": "TXN1768737116984",
+      "timestamp": "2026-01-18T11:51:56.984Z",
+      "date": "1/18/2026, 4:51:56 PM",
+      "senderName": "User One",
+      "receiverName": "User Two",
+      "amount": 10,
+      "status": "VERIFIED",
+      "reason": null
+    }
+  ]
+}

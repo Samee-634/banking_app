@@ -1,0 +1,163 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bank Admin - Management</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; display: flex; background: #f0f2f5; }
+        .sidebar { width: 250px; height: 100vh; background: #2c3e50; color: white; padding: 20px; }
+        .main-content { flex-grow: 1; padding: 30px; }
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #34495e; color: white; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .logout-btn { background: #e74c3c; color: white; border: none; padding: 10px 20px; cursor: pointer; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>Secure Bank</h2>
+        <p>Welcome, Admin</p>
+        <hr>
+        <button onclick="logout()" class="logout-btn">Logout</button>
+        <hr>
+<button onclick="window.location.href='report.html'" style="width:100%; padding:10px; margin-bottom:10px; cursor:pointer;">View Reports</button>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1>Customer Management</h1>
+            <div id="status">Connected to Server ✅</div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Account #</th>
+                    <th>Email</th>
+                    <th>Balance</th>
+                </tr>
+            </thead>
+            <tbody id="userTableBody">
+                </tbody>
+        </table>
+    </div>
+
+    <script>
+        // 1. Check if user is actually logged in
+        const user = JSON.parse(localStorage.getItem('currentUser'));
+        if (!user || user.role !== 'admin') {
+            window.location.href = 'index.html';
+        }
+
+        // 2. Fetch customers from the backend
+        async function loadCustomers() {
+            try {
+                const response = await fetch('http://localhost:5000/api/users');
+                const customers = await response.json();
+                
+                const tableBody = document.getElementById('userTableBody');
+                tableBody.innerHTML = ''; // Clear table
+
+                customers.forEach(customer => {
+                    tableBody.innerHTML += `
+                        <tr>
+                            <td>${customer.name}</td>
+                            <td>${customer.acc}</td>
+                            <td>${customer.email}</td>
+                            <td>$${customer.bal.toLocaleString()}</td>
+                        </tr>
+                    `;
+                });
+            } catch (err) {
+                document.getElementById('status').innerText = "Server Error ❌";
+            }
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        }
+
+        // Run this when page opens
+        loadCustomers();
+    </script>
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Panel | Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: #f8fafc; display: flex; height: 100vh; }
+        
+        .sidebar { width: 260px; background: #0f172a; color: white; display: flex; flex-direction: column; padding: 30px 20px; }
+        .logo { font-size: 22px; font-weight: 600; margin-bottom: 40px; color: #38bdf8; }
+        .nav-item { padding: 12px 15px; border-radius: 8px; margin-bottom: 5px; cursor: pointer; color: #94a3b8; text-decoration: none; }
+        .nav-item.active { background: #1e293b; color: white; }
+        
+        .main { flex: 1; padding: 40px; overflow-y: auto; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        th { background: #f1f5f9; text-align: left; padding: 15px; font-size: 13px; color: #64748b; text-transform: uppercase; }
+        td { padding: 15px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+        .role-tag { padding: 4px 8px; background: #e0f2fe; color: #0369a1; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">🏦 SecureBank Admin</div>
+        <a class="nav-item active">Customer List</a>
+        <a href="report.html" class="nav-item">Transaction Reports</a>
+        <a href="index.html" class="nav-item" style="margin-top: auto; color: #ff7675;">Logout</a>
+    </div>
+
+    <div class="main">
+        <div class="top-bar">
+            <h1>Customer Database</h1>
+            <div style="color: #64748b;">System Status: <span style="color: #2ecc71;">Online</span></div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Customer Name</th>
+                    <th>Email Address</th>
+                    <th>Account #</th>
+                    <th>Role</th>
+                    <th>Balance</th>
+                </tr>
+            </thead>
+            <tbody id="userTableBody"></tbody>
+        </table>
+    </div>
+
+    <script>
+        const user = JSON.parse(localStorage.getItem('currentUser'));
+        if (!user || user.role !== 'admin') window.location.href = 'index.html';
+
+        async function loadCustomers() {
+            const res = await fetch('http://localhost:5000/api/users');
+            const customers = await res.json();
+            const table = document.getElementById('userTableBody');
+            table.innerHTML = customers.map(c => `
+                <tr>
+                    <td><strong>${c.name}</strong></td>
+                    <td>${c.email}</td>
+                    <td><code>${c.acc}</code></td>
+                    <td><span class="role-tag">${c.role}</span></td>
+                    <td style="color: #2ecc71; font-weight: 600;">$${c.bal.toLocaleString()}</td>
+                </tr>
+            `).join('');
+        }
+        loadCustomers();
+    </script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!-- <!DOCTYPE html>
+<html>
+<head>
+    <title>Transfer Money</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f7f6; padding: 50px; }
+        .card { background: white; padding: 20px; max-width: 400px; margin: auto; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        input { width: 100%; padding: 10px; margin: 10px 0; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background: #3498db; color: white; border: none; cursor: pointer; }
+        .back-link { display: block; text-align: center; margin-top: 15px; color: #7f8c8d; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Send Money</h2>
+        <input type="text" id="receiverAcc" placeholder="Receiver Account Number">
+        <input type="number" id="amount" placeholder="Amount ($)">
+        <button onclick="sendMoney()">Confirm Transfer</button>
+        <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
+    </div>
+
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+
+        async function sendMoney() {
+            const receiverAcc = document.getElementById('receiverAcc').value;
+            const amount = document.getElementById('amount').value;
+
+            const response = await fetch('http://localhost:5000/api/transfer', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    senderId: currentUser.id, 
+                    receiverAcc: receiverAcc, 
+                    amount: amount 
+                })
+            });
+
+            const data = await response.json();
+            if (data.success) {
+                alert("Transaction Verified! New Balance: $" + data.newBalance);
+                window.location.href = 'dashboard.html';
+            } else {
+                alert("Transaction Failed: " + data.message);
+            }
+        }
+    </script>
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transfer Funds | Secure Bank</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: #f8fafc; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+
+        .transfer-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h2 { color: #1e3c72; font-size: 24px; margin-bottom: 8px; }
+        .header p { color: #64748b; font-size: 14px; }
+
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; font-size: 12px; font-weight: 600; color: #1e3c72; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input:focus { border-color: #1e3c72; box-shadow: 0 0 0 4px rgba(30, 60, 114, 0.1); }
+
+        .btn-send {
+            width: 100%;
+            padding: 16px;
+            background: #1e3c72;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-send:hover { background: #2a5298; transform: translateY(-2px); }
+        .btn-send:disabled { background: #cbd5e1; cursor: not-allowed; }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #64748b;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .back-link:hover { color: #1e3c72; }
+
+        .security-badge {
+            margin-top: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #059669;
+            font-size: 12px;
+            background: #ecfdf5;
+            padding: 10px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="transfer-card">
+        <div class="header">
+            <div style="font-size: 40px; margin-bottom: 10px;">💸</div>
+            <h2>Transfer Funds</h2>
+            <p>Securely send money to any account</p>
+        </div>
+
+        <div class="input-group">
+            <label>Recipient Account Number</label>
+            <input type="text" id="receiverAcc" placeholder="e.g. 67890" required>
+        </div>
+
+        <div class="input-group">
+            <label>Amount to Send ($)</label>
+            <input type="number" id="amount" placeholder="0.00" min="1" required>
+        </div>
+
+        <button id="sendBtn" class="btn-send" onclick="sendMoney()">
+            Confirm & Send
+        </button>
+
+        <a href="dashboard.html" class="back-link">Cancel and return</a>
+
+        <div class="security-badge">
+            🛡️ Encryption Active • Transaction Verified
+        </div>
+    </div>
+
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+
+        // Basic check to ensure a user is logged in
+        if (!currentUser) window.location.href = 'index.html';
+
+        async function sendMoney() {
+            const receiverAcc = document.getElementById('receiverAcc').value;
+            const amount = document.getElementById('amount').value;
+            const btn = document.getElementById('sendBtn');
+
+            if (!receiverAcc || !amount) {
+                alert("Please fill in all fields.");
+                return;
+            }
+
+            // Visual feedback
+            btn.innerText = "Processing...";
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('http://localhost:5000/api/transfer', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        senderId: currentUser.id, 
+                        receiverAcc: receiverAcc, 
+                        amount: amount 
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert("✅ Success! " + data.message);
+                    window.location.href = 'dashboard.html';
+                } else {
+                    alert("❌ Error: " + data.message);
+                    btn.innerText = "Confirm & Send";
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                alert("Cannot connect to server.");
+                btn.innerText = "Confirm & Send";
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

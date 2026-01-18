@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Secure Bank</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: #f8fafc; color: #1e293b; display: flex; height: 100vh; }
+        
+        .sidebar { width: 260px; background: #1e3c72; color: white; display: flex; flex-direction: column; padding: 30px 20px; }
+        .logo { font-size: 24px; font-weight: 600; margin-bottom: 40px; display: flex; align-items: center; gap: 10px; }
+        .nav-item { padding: 12px 15px; border-radius: 8px; margin-bottom: 5px; cursor: pointer; transition: 0.3s; color: #cbd5e1; text-decoration: none; }
+        .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.1); color: white; }
+        
+        .main { flex: 1; overflow-y: auto; padding: 40px; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .card { background: white; padding: 25px; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .balance-card { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; }
+        
+        .label { font-size: 14px; opacity: 0.8; margin-bottom: 10px; text-transform: uppercase; }
+        .value { font-size: 32px; font-weight: 600; }
+        .acc-number { font-family: monospace; font-size: 18px; margin-top: 10px; display: block; }
+        
+        .btn-transfer { display: block; width: 100%; padding: 15px; background: #2ecc71; color: white; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; margin-top: 20px; transition: 0.3s; }
+        .btn-transfer:hover { background: #27ae60; transform: translateY(-2px); }
+        .logout-btn { margin-top: auto; color: #ff7675; cursor: pointer; border: none; background: none; text-align: left; padding: 15px; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">🏦 SecureBank</div>
+        <a class="nav-item active">Dashboard</a>
+        <a href="transfer.html" class="nav-item">Transfer Money</a>
+        <button onclick="logout()" class="logout-btn">Sign Out</button>
+    </div>
+
+    <div class="main">
+        <div class="header">
+            <div>
+                <h1>Hello, <span id="userName">User</span></h1>
+                <p style="color: #64748b;">Welcome back to your secure portal.</p>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="card balance-card">
+                <div class="label">Available Balance</div>
+                <div class="value" id="userBalance">$0.00</div>
+                <span class="acc-number" id="accNumber">ACC: 00000000</span>
+            </div>
+            
+            <div class="card">
+                <h3>Quick Actions</h3>
+                <p style="color: #64748b; margin-bottom: 15px; font-size: 14px;">Move your funds securely across accounts.</p>
+                <button class="btn-transfer" onclick="window.location.href='transfer.html'">Send Money Now</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser || currentUser.role !== 'user') window.location.href = 'index.html';
+
+        async function loadData() {
+            const res = await fetch(`http://localhost:5000/api/users/${currentUser.id}`);
+            const data = await res.json();
+            document.getElementById('userName').innerText = data.name;
+            document.getElementById('accNumber').innerText = "ACC: " + data.acc;
+            document.getElementById('userBalance').innerText = "$" + data.bal.toLocaleString();
+        }
+        function logout() { localStorage.clear(); window.location.href = 'index.html'; }
+        loadData();
+    </script>
+</body>
+</html>

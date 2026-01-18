@@ -1,0 +1,160 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Bank | Portal Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        /* BASE STYLES: This makes the page look modern and clean */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* Blue Gradient Background */
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            overflow: hidden;
+        }
+
+        /* CARD STYLING: The white box in the center */
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        /* Adds a subtle lift effect when you hover over the card */
+        .login-card:hover { transform: translateY(-5px); }
+
+        h2 { color: #1e3c72; margin-bottom: 8px; font-weight: 600; font-size: 24px; }
+        p { color: #666; margin-bottom: 24px; font-size: 14px; }
+
+        /* INPUT GROUPS: Spacing for the labels and boxes */
+        .input-group { text-align: left; margin-bottom: 18px; }
+        label { display: block; font-size: 12px; font-weight: 600; color: #1e3c72; margin-bottom: 6px; text-transform: uppercase; }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        /* Change border color when clicking inside the input */
+        input:focus { border-color: #2a5298; box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1); }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #1e3c72;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover { background: #2a5298; }
+
+        .footer-note { margin-top: 20px; font-size: 12px; color: #888; }
+        
+        /* Loading effect when waiting for the server */
+        .loading { opacity: 0.7; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <div style="font-size: 40px; margin-bottom: 10px;">🏦</div>
+        <h2>SecureBank</h2>
+        <p>Enter your credentials to access your account</p>
+
+        <div class="input-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" placeholder="name@bank.com" required>
+        </div>
+
+        <div class="input-group">
+            <label for="pass">Password</label>
+            <input type="password" id="pass" placeholder="••••••••" required>
+        </div>
+
+        <button id="loginBtn" onclick="login()">Sign In</button>
+        
+        <p style="margin-top: 15px; font-size: 14px;">
+            New to the bank? <a href="./frontend/register.html" style="color: #1e3c72; font-weight: 600;">Create an account</a>
+        </p>
+
+        <div class="footer-note"></div>
+    </div>
+
+    <script>
+        // This function handles the logic when the "Sign In" button is clicked
+        async function login() {
+            // 1. Grab the values from the input boxes
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('pass').value;
+            const btn = document.getElementById('loginBtn');
+
+            // 2. Simple check: Don't allow empty fields
+            if(!email || !password) {
+                alert("Please fill in all fields.");
+                return;
+            }
+
+            // 3. Update the button text so the user knows the app is "thinking"
+            btn.innerText = "Authenticating...";
+            btn.classList.add('loading');
+
+            try {
+                // 4. Send the email and password to the server
+                const response = await fetch('http://localhost:5000/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                // 5. Get the result back from the server
+                const data = await response.json();
+
+                if (data.success) {
+                    // 6. If login is successful, save user info in the browser's memory
+                    localStorage.setItem('currentUser', JSON.stringify(data.user));
+                    
+                    // 7. Check if user is an Admin or a normal Customer and redirect them
+                    if (data.user.role === 'admin') {
+                        window.location.href = 'admin.html';
+                    } else {
+                        window.location.href = 'dashboard.html';
+                    }
+                } else {
+                    // 8. If login fails (wrong password/lockout), show the error message
+                    alert("Error: " + data.message);
+                    btn.innerText = "Sign In";
+                    btn.classList.remove('loading');
+                }
+            } catch (err) {
+                // 9. If the server isn't running at all, show this error
+                alert("Server is offline. Run 'node server.js'");
+                btn.innerText = "Sign In";
+                btn.classList.remove('loading');
+            }
+        }
+    </script>
+</body>
+</html>
